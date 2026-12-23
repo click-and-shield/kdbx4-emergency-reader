@@ -1,7 +1,7 @@
 # List all entries (v1.0.0)
 
 **NOTE**: The example below shows how to use the `keepass-reader-windows-amd64.exe` (for Windows amd64) command-line tool.
-Please replace the exécutable with the appropriate executable for your system.
+Please replace the executable with the appropriate executable for your system.
 
 ```
 keepass-reader-windows-amd64.exe list .\doc\data\database.kdbx
