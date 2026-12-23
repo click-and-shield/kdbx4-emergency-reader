@@ -1,18 +1,16 @@
-# List all entries
-
-## Output text
-
-### Command
+# List all entries (v1.0.0)
 
 ```
 keepass-reader.exe list .\doc\data\database.kdbx
 ```
 
-> - You can use the sample database in the [`doc\data`](data) folder. The password is `dev`.
+> - You can use the sample database in the [`doc\data`](../data) folder. The password is `dev`.
 > - You may also specify the output format with the `--format` option: `keepass-reader.exe list .\doc\data\database.kdbx --format="text"`.
 >   However, the default format is `text`.
+>
+> You can use the sample database in the [`doc\data`](../data) folder. The password is `dev`.
 
-### Result
+**Result as text**:
 
 ```text
 [1] /Password 1
@@ -25,19 +23,7 @@ keepass-reader.exe list .\doc\data\database.kdbx
 [8] /group 3/password 20
 ```
 
-You then use the index (1, 2... 8) to select the entry.
-
-## Output JSON
-
-### Command
-
-```
-keepass-reader.exe list .\doc\data\database.kdbx --format="json"
-```
-
-> You can use the sample database in the [`doc\data`](data) folder. The password is `dev`.
-
-### Result
+**Result as JSON** (if `--format=json`):
 
 ```json
 [

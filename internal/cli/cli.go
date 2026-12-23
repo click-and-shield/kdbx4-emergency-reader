@@ -25,8 +25,8 @@ var version = "undeclared version"
 var buildDate = "unknown compilation date"
 
 type getOptions struct {
-	user, password, url, notes, files bool
-	output, format                    string
+	user, password, url, notes, attributes, files bool
+	output, format                                string
 }
 
 // Run parses the command line and executes the requested action ("list", "get", or "help").
@@ -77,6 +77,7 @@ Options for get:
   --password         Show password.
   --url              Show URL.
   --notes            Show notes.
+  --attributes       Show custom attributes.
   --files            Save attachments.
   --output=<dir>     Attachment output directory (default: current directory).
 
@@ -131,6 +132,7 @@ func runGet(args []string, password string, out io.Writer) error {
 	fs.BoolVar(&opts.password, "password", false, "show password")
 	fs.BoolVar(&opts.url, "url", false, "show URL")
 	fs.BoolVar(&opts.notes, "notes", false, "show notes")
+	fs.BoolVar(&opts.attributes, "attributes", false, "show custom attributes")
 	fs.BoolVar(&opts.files, "files", false, "save attachments")
 	fs.StringVar(&opts.output, "output", ".", "attachment output directory")
 	fs.StringVar(&opts.format, "format", "text", "text or json")
@@ -147,9 +149,9 @@ func runGet(args []string, password string, out io.Writer) error {
 	if err != nil || id < 1 {
 		return usageError("id must be a positive integer")
 	}
-	selected := opts.user || opts.password || opts.url || opts.notes || opts.files
+	selected := opts.user || opts.password || opts.url || opts.notes || opts.attributes || opts.files
 	if !selected {
-		opts.user, opts.password, opts.url, opts.notes, opts.files = true, true, true, true, true
+		opts.user, opts.password, opts.url, opts.notes, opts.attributes, opts.files = true, true, true, true, true, true
 	}
 
 	db, err := keepass.DecryptFile(fs.Arg(0), password)
@@ -195,6 +197,13 @@ func renderText(out io.Writer, entry *gokeepasslib.Entry, opts getOptions) error
 			return err
 		}
 	}
+	if opts.attributes {
+		for _, value := range entry.Values {
+			if isCustomAttribute(value.Key) {
+				fmt.Fprintf(&b, "attribute %s: %s\n", value.Key, value.Value.Content)
+			}
+		}
+	}
 	if opts.files {
 		if _, err = fmt.Fprintf(&b, "files: %s\n", quoteNames(reader.AttachmentNames(entry))); err != nil {
 			return err
@@ -225,10 +234,28 @@ func renderJSON(out io.Writer, entry *gokeepasslib.Entry, opts getOptions) error
 	if opts.notes {
 		set("notes", entry.GetContent("Notes"))
 	}
+	if opts.attributes {
+		attributes := make(map[string]string)
+		for _, value := range entry.Values {
+			if isCustomAttribute(value.Key) {
+				attributes[value.Key] = value.Value.Content
+			}
+		}
+		data["attributes"] = attributes
+	}
 	if opts.files {
 		data["files"] = reader.AttachmentNames(entry)
 	}
 	return writeJSON(out, data)
+}
+
+func isCustomAttribute(key string) bool {
+	switch key {
+	case "Title", "UserName", "Password", "URL", "Notes":
+		return false
+	default:
+		return true
+	}
 }
 
 func validFormat(format string) error {

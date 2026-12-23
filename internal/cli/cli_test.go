@@ -5,8 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
+
+	gokeepasslib "github.com/tobischo/gokeepasslib/v3"
 )
 
 func fixture() string { return filepath.Join("..", "..", "doc", "data", "database.kdbx") }
@@ -19,7 +22,7 @@ func TestHelp(t *testing.T) {
 	for _, want := range []string{
 		"keepass-reader list <database>", "keepass-reader get <database> <id>",
 		"keepass-reader help", "--format=text|json", "--user", "--password",
-		"--url", "--notes", "--files", "--output=<dir>",
+		"--url", "--notes", "--attributes", "--files", "--output=<dir>",
 	} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("help is missing %q", want)
@@ -111,9 +114,93 @@ func TestGetSelectedJSONFields(t *testing.T) {
 	}
 }
 
+func TestGetFormatJSON(t *testing.T) {
+	for _, args := range [][]string{
+		{"get", fixture(), "1", "--user", "--format=json"},
+		{"get", "--format=json", fixture(), "1", "--user"},
+		{"get", fixture(), "1", "--user", "--format", "json"},
+	} {
+		var out bytes.Buffer
+		if err := Run(args, "dev", &out); err != nil {
+			t.Fatalf("%v: %v", args, err)
+		}
+		var data map[string]any
+		if err := json.Unmarshal(out.Bytes(), &data); err != nil {
+			t.Fatalf("%v: %v", args, err)
+		}
+		if len(data) != 1 || data["user"] == nil {
+			t.Fatalf("%v: unexpected fields %v", args, data)
+		}
+	}
+}
+
+func TestGetRejectsJSONFlag(t *testing.T) {
+	err := Run([]string{"get", fixture(), "1", "--user", "--json"}, "dev", &bytes.Buffer{})
+	if !errors.Is(err, ErrUsage) {
+		t.Fatalf("expected usage error, got %v", err)
+	}
+}
+
 func TestGetRejectsUnknownID(t *testing.T) {
 	err := Run([]string{"get", fixture(), "999", "--user"}, "dev", &bytes.Buffer{})
 	if err == nil || !strings.Contains(err.Error(), "does not exist") {
 		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestGetAttributesSelected(t *testing.T) {
+	var out bytes.Buffer
+	if err := Run([]string{"get", fixture(), "1", "--attributes", "--format=json"}, "dev", &out); err != nil {
+		t.Fatal(err)
+	}
+	var data map[string]json.RawMessage
+	if err := json.Unmarshal(out.Bytes(), &data); err != nil {
+		t.Fatal(err)
+	}
+	if len(data) != 1 || data["attributes"] == nil {
+		t.Fatalf("expected only attributes, got %s", out.String())
+	}
+}
+
+func TestRenderAttributes(t *testing.T) {
+	entry := &gokeepasslib.Entry{Values: []gokeepasslib.ValueData{
+		{Key: "Title", Value: gokeepasslib.V{Content: "title"}},
+		{Key: "UserName", Value: gokeepasslib.V{Content: "user"}},
+		{Key: "Password", Value: gokeepasslib.V{Content: "secret"}},
+		{Key: "URL", Value: gokeepasslib.V{Content: "url"}},
+		{Key: "Notes", Value: gokeepasslib.V{Content: "notes"}},
+		{Key: "Custom", Value: gokeepasslib.V{Content: "value"}},
+		{Key: "Empty", Value: gokeepasslib.V{Content: ""}},
+	}}
+	opts := getOptions{attributes: true}
+	var out bytes.Buffer
+	if err := renderText(&out, entry, opts); err != nil {
+		t.Fatal(err)
+	}
+	if want := "attribute Custom: value\nattribute Empty: \n"; out.String() != want {
+		t.Fatalf("got %q, want %q", out.String(), want)
+	}
+	out.Reset()
+	if err := renderJSON(&out, entry, opts); err != nil {
+		t.Fatal(err)
+	}
+	var data map[string]map[string]string
+	if err := json.Unmarshal(out.Bytes(), &data); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]map[string]string{"attributes": {"Custom": "value", "Empty": ""}}
+	if !reflect.DeepEqual(data, want) {
+		t.Fatalf("got %v, want %v", data, want)
+	}
+	out.Reset()
+	if err := renderJSON(&out, &gokeepasslib.Entry{}, opts); err != nil {
+		t.Fatal(err)
+	}
+	data = nil
+	if err := json.Unmarshal(out.Bytes(), &data); err != nil {
+		t.Fatal(err)
+	}
+	if data["attributes"] == nil || len(data["attributes"]) != 0 {
+		t.Fatalf("expected empty attributes object, got %s", out.String())
 	}
 }
