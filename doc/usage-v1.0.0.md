@@ -1,7 +1,10 @@
 # Usage V1.0.0
 
+**NOTE**: The example below shows how to use the `keepass-reader-windows-amd64.exe` (for Windows amd64) command-line tool.
+Please replace the exécutable with the appropriate executable for your system.
+
 ```
-$ keepass-reader.exe help                                       
+keepass-reader-windows-amd64.exe help                                       
 version: 1.0.0 (windows-amd64)
 
 Usage:

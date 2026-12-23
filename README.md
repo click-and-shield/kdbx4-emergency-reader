@@ -31,6 +31,6 @@ You should configure the `PATH` environment variable to make the executable avai
 
 ## Execute unit tests
 
-  ```
-  go test -v -cover ./...
-  ```
+```
+go test -v -cover ./...
+```

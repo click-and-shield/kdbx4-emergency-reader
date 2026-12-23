@@ -1,11 +1,14 @@
 # List all entries (v1.0.0)
 
+**NOTE**: The example below shows how to use the `keepass-reader-windows-amd64.exe` (for Windows amd64) command-line tool.
+Please replace the exécutable with the appropriate executable for your system.
+
 ```
-keepass-reader.exe list .\doc\data\database.kdbx
+keepass-reader-windows-amd64.exe list .\doc\data\database.kdbx
 ```
 
 > - You can use the sample database in the [`doc\data`](../data) folder. The password is `dev`.
-> - You may also specify the output format with the `--format` option: `keepass-reader.exe list .\doc\data\database.kdbx --format="text"`.
+> - You may also specify the output format with the `--format` option: `keepass-reader-windows-amd64.exe list .\doc\data\database.kdbx --format="text"`.
 >   However, the default format is `text`.
 >
 > You can use the sample database in the [`doc\data`](../data) folder. The password is `dev`.

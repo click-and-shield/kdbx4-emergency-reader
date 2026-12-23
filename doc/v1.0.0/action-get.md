@@ -1,9 +1,12 @@
 # Get entry's data (v1.0.0)
 
+**NOTE**: The example below shows how to use the `keepass-reader-windows-amd64.exe` (for Windows amd64) command-line tool.
+Please replace the exécutable with the appropriate executable for your system.
+
 ## Get all data
 
 ```
-keepass-reader.exe get .\doc\data\database.kdbx 1
+keepass-reader-windows-amd64.exe get .\doc\data\database.kdbx 1
 ```
 
 > Please note that the value 1 is the entry's ID in the database (see command [list](action-list.md)).
@@ -11,7 +14,7 @@ keepass-reader.exe get .\doc\data\database.kdbx 1
 > This is equivalent to:
 > 
 > ```
-> keepass-reader.exe get .\doc\data\database.kdbx 1  --user --password --url --notes --attributes --files
+> keepass-reader-windows-amd64.exe get .\doc\data\database.kdbx 1  --user --password --url --notes --attributes --files
 > ```
 
 **Result as text**:
@@ -38,7 +41,7 @@ files:
 }
 ```
 
-> With attributes: `keepass-reader.exe get .\doc\data\database.kdbx 3 --format=json`
+> With attributes: `keepass-reader-windows-amd64.exe get .\doc\data\database.kdbx 3 --format=json`
 > 
 > ```json
 > {
@@ -57,7 +60,7 @@ files:
 ## Get only the user and password
 
 ```
-keepass-reader.exe get .\doc\data\database.kdbx 1 --user --password
+keepass-reader-windows-amd64.exe get .\doc\data\database.kdbx 1 --user --password
 ```
 
 **Result as text**:
@@ -79,7 +82,7 @@ password: passwod
 ## Get only the custom attributes
 
 ```
-keepass-reader.exe get .\doc\data\database.kdbx 3 --attributes
+keepass-reader-windows-amd64.exe get .\doc\data\database.kdbx 3 --attributes
 ```
 
 **Result as text**:
